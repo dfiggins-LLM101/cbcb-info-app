@@ -7,7 +7,7 @@ import {
 } from 'lucide-react'
 import {
   BELL_SCHEDULE_FALLBACK, BULLETINS_FALLBACK, CLASSES_LIST, DATA_SOURCES,
-  DAYS_LIST, EVENTS_FALLBACK, TIMETABLES_FALLBACK,
+  DAYS_LIST, ENGLISH_GROUPS_FALLBACK, EVENTS_FALLBACK, TIMETABLES_FALLBACK,
 } from './config/dataSources.js'
 
 const STORAGE_KEY = 'school-day-preferences'
@@ -15,6 +15,7 @@ const TIME_ZONE = 'America/Costa_Rica'
 const INITIAL_DATA = {
   bellSchedule: BELL_SCHEDULE_FALLBACK,
   timetables: TIMETABLES_FALLBACK,
+  englishGroups: ENGLISH_GROUPS_FALLBACK,
   events: EVENTS_FALLBACK,
   bulletins: BULLETINS_FALLBACK,
 }
@@ -28,6 +29,41 @@ function canonicalTeacher(name) {
 
 function classGrade(classId) {
   return String(classId || '').match(/^\d+/)?.[0] || ''
+}
+
+function normalizedGrade(value) {
+  return String(value || '').trim().toUpperCase().replace(/^G/, '').match(/^\d+/)?.[0] || ''
+}
+
+function isEnglish(subject) {
+  return String(subject || '').trim().toLowerCase() === 'english'
+}
+
+function buildTeacherSchedule(timetable, englishGroups, teacher) {
+  const regularLessons = timetable.filter((item) => canonicalTeacher(item.teacher) === teacher && !isEnglish(item.subject))
+  const groups = englishGroups.filter((group) => canonicalTeacher(group.teacher) === teacher)
+  const englishLessons = []
+
+  for (const group of groups) {
+    const grade = normalizedGrade(group.grade)
+    const gradeLessons = new Map()
+    for (const lesson of timetable) {
+      if (!isEnglish(lesson.subject) || normalizedGrade(lesson.grade || classGrade(lesson.class_id)) !== grade) continue
+      const key = `${lesson.day}|${lesson.lesson_num}`
+      if (!gradeLessons.has(key)) gradeLessons.set(key, lesson)
+    }
+    for (const lesson of gradeLessons.values()) {
+      englishLessons.push({
+        ...lesson,
+        class_id: group.group_code,
+        subject: 'English',
+        teacher: group.teacher,
+        room: group.room,
+      })
+    }
+  }
+
+  return [...regularLessons, ...englishLessons]
 }
 
 function csvConfigured(url) {
@@ -155,6 +191,7 @@ function getSubjectStyle(subject) {
 
 function canMergeLessons(previous, current, viewType) {
   if (previous.slot.type !== 'lesson' || current.slot.type !== 'lesson') return false
+  if (viewType === 'class' && isEnglish(previous.lesson?.subject) && isEnglish(current.lesson?.subject)) return true
   const fields = viewType === 'teacher'
     ? ['class_id', 'subject', 'room']
     : ['subject', 'teacher', 'room']
@@ -341,7 +378,7 @@ function NowCard({ view, slots, timetable, now }) {
           <div><h2>School is not in session</h2><p>Have a restful break. Your next school day starts with {firstSlot?.label || 'Lesson 1'}.</p></div>
           <div className="now-clock"><Clock3 size={18} /><span>{formatScheduleTime(firstSlot?.start_time || '08:00')}</span></div>
         </div>
-        {nextLesson && <div className="now-next"><span>FIRST LESSON</span><strong>{nextLesson.subject}</strong><span>{nextLesson.room} · {nextLesson.teacher}</span></div>}
+        {nextLesson && <div className="now-next"><span>FIRST LESSON</span><strong>{view.type === 'teacher' ? `${nextLesson.class_id} – ${nextLesson.subject}` : nextLesson.subject}</strong><span>{nextLesson.room} · {nextLesson.teacher}</span></div>}
       </section>
     )
   }
@@ -355,7 +392,7 @@ function NowCard({ view, slots, timetable, now }) {
           <div><h2>{status.state === 'before' ? 'School starts soon' : 'A moment between lessons'}</h2><p>Up next at {formatScheduleTime(slot?.start_time)}: {slot?.label}</p></div>
           <div className="now-clock"><Clock3 size={18} /><span>{formatScheduleTime(slot?.start_time)}</span></div>
         </div>
-        {nextLesson && <div className="now-next"><span>UP NEXT</span><strong>{nextLesson.subject}</strong><span>{nextLesson.room} · {nextLesson.teacher}</span></div>}
+        {nextLesson && <div className="now-next"><span>UP NEXT</span><strong>{view.type === 'teacher' ? `${nextLesson.class_id} – ${nextLesson.subject}` : nextLesson.subject}</strong><span>{nextLesson.room} · {nextLesson.teacher}</span></div>}
       </section>
     )
   }
@@ -372,7 +409,7 @@ function NowCard({ view, slots, timetable, now }) {
       <div className="now-main">
         <div>
           <div className="active-label">{status.active.label}</div>
-          <h2>{lesson?.subject || (status.active.type === 'lesson' && view.type === 'teacher' ? 'Free period' : status.active.label)}</h2>
+          <h2>{lesson ? (view.type === 'teacher' ? `${lesson.class_id} – ${lesson.subject}` : lesson.subject) : status.active.type === 'lesson' && view.type === 'teacher' ? 'Free period' : status.active.label}</h2>
           <p>{lesson ? `${classForTeacher} · ${lesson.teacher}` : status.active.type === 'lesson' && view.type === 'class' ? 'No class details for this period' : 'Take a breather before the next lesson'}</p>
         </div>
         <div className="countdown"><strong>{status.minutes}</strong><span>MIN<br />LEFT</span></div>
@@ -386,7 +423,7 @@ function NowCard({ view, slots, timetable, now }) {
   )
 }
 
-function ScheduleTab({ view, slots, timetable, now }) {
+function ScheduleTab({ view, slots, timetable, englishGroups, now }) {
   const currentDay = dayCode(now)
   const todayCode = DAYS_LIST.includes(currentDay) ? currentDay : 'Mon'
   const [selectedDay, setSelectedDay] = useState(todayCode)
@@ -440,6 +477,11 @@ function ScheduleTab({ view, slots, timetable, now }) {
             : activeSlot?.slot_id === slot.slot_id
           const isUnassigned = view.type === 'teacher' && isLesson && !lesson
           const subjectStyle = lesson ? getSubjectStyle(lesson.subject) : null
+          const englishGroupList = view.type === 'class' && isEnglish(lesson?.subject)
+            ? englishGroups
+              .filter((group) => normalizedGrade(group.grade) === normalizedGrade(lesson.grade || classGrade(view.value)))
+              .sort((a, b) => a.group_code.localeCompare(b.group_code, undefined, { numeric: true }))
+            : []
           return (
             <article key={slot.slot_id} className={`timeline-row ${isActive ? 'is-active' : ''} ${isLesson ? '' : 'is-break'}`}>
               <div className="time-column"><strong>{formatScheduleTime(startTime)}</strong><span>{formatScheduleTime(endTime)}</span></div>
@@ -460,8 +502,18 @@ function ScheduleTab({ view, slots, timetable, now }) {
                     </div>
                     <div className="lesson-meta">
                       <span className="lesson-time-range">{formatScheduleTime(startTime)} – {formatScheduleTime(endTime)}</span>
-                      {view.type === 'class' && <span>{lesson.teacher || 'Teacher TBA'}</span>}
-                      <span>{lesson.room || 'Room TBA'}</span>
+                      {englishGroupList.length ? (
+                        <div className="english-groups">
+                          {englishGroupList.map((group) => (
+                            <span key={group.group_code}>{group.group_code} {group.teacher} [{group.room}]</span>
+                          ))}
+                        </div>
+                      ) : (
+                        <>
+                          {view.type === 'class' && <span>{lesson.teacher || 'Teacher TBA'}</span>}
+                          <span>{lesson.room || 'Room TBA'}</span>
+                        </>
+                      )}
                     </div>
                   </>
                 ) : isLesson ? (
@@ -661,8 +713,15 @@ export default function App() {
 
   const slots = [...data.bellSchedule].sort((a, b) => timeToMinutes(a.start_time) - timeToMinutes(b.start_time))
   const timetable = data.timetables
+  const englishGroups = data.englishGroups
   const bulletins = data.bulletins.length ? data.bulletins : BULLETINS_FALLBACK
-  const teachers = useMemo(() => [...new Set(timetable.map((item) => canonicalTeacher(item.teacher)).filter(Boolean))].sort((a, b) => a.localeCompare(b)), [timetable])
+  const teachers = useMemo(() => [...new Set([
+    ...timetable.map((item) => canonicalTeacher(item.teacher)),
+    ...englishGroups.map((item) => canonicalTeacher(item.teacher)),
+  ].filter((teacher) => teacher && !/^english teachers?$/i.test(teacher)))].sort((a, b) => a.localeCompare(b)), [timetable, englishGroups])
+  const viewSchedule = useMemo(() => view.type === 'teacher'
+    ? buildTeacherSchedule(timetable, englishGroups, view.value)
+    : timetable, [view, timetable, englishGroups])
   const now = simulation ? dateFromCostaRicaInput(simulationValue) : clock
   const selectedTab = activeTab
   const navItems = [
@@ -694,8 +753,8 @@ export default function App() {
           </section>
         ) : (
           <>
-            <NowCard view={view} slots={slots} timetable={timetable} now={now} />
-            {selectedTab === 'schedule' && <ScheduleTab view={view} slots={slots} timetable={timetable} now={now} />}
+            <NowCard view={view} slots={slots} timetable={viewSchedule} now={now} />
+            {selectedTab === 'schedule' && <ScheduleTab view={view} slots={slots} timetable={viewSchedule} englishGroups={englishGroups} now={now} />}
             {selectedTab === 'notices' && <NoticesTab view={view} bulletins={bulletins} />}
             {selectedTab === 'calendar' && <CalendarTab view={view} events={data.events} />}
           </>

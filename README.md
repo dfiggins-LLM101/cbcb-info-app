@@ -17,8 +17,9 @@ Publish each sheet as CSV (`File → Share → Publish to web → CSV`) and past
 - `TIMETABLES_CSV`: `class_id`, `grade`, `day`, `lesson_num`, `subject`, `teacher`, `room`
 - `EVENTS_CSV`: `date`, `start_time`, `end_time`, `title`, `audience`, `location`, `details`
 - `BULLETINS_CSV`: `active`, `category`, `audience`, `date`, `title`, `room`, `notes`
+- `ENGLISH_GROUPS_CSV`: `grade`, `group_code`, `teacher`, `room`
 
-Keep the header names as shown. Bell times use local `HH:MM` (24-hour) time; timetable days are `Mon` through `Fri`; dates use `YYYY-MM-DD`; bulletin `active` values should be `TRUE` or `FALSE`. Audience values can be `ALL`, a grade such as `G9`, or a class such as `9A`. The app refreshes the sheets when opened or when the refresh button is selected, and keeps a local copy for offline use. The service worker also applies network-first caching to published Google Sheets CSV URLs.
+Keep the header names as shown. Bell times use local `HH:MM` (24-hour) time; timetable days are `Mon` through `Fri`; dates use `YYYY-MM-DD`; bulletin `active` values should be `TRUE` or `FALSE`. Audience values can be `ALL`, a grade such as `G9`, or a class such as `9A`. English groups define the proficiency group, teacher, and room for each grade. The app refreshes the sheets when opened or when the refresh button is selected, and keeps a local copy for offline use. The service worker also applies network-first caching to published Google Sheets CSV URLs.
 
 ## Deploy
 

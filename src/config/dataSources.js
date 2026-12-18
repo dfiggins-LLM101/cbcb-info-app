@@ -1,11 +1,10 @@
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']
 const CLASSES = [
   { class_id: '7A', grade: '7' }, { class_id: '7B', grade: '7' },
-  { class_id: '8A', grade: '8' }, { class_id: '8B', grade: '8' },
+  { class_id: '8A', grade: '8' }, { class_id: '8B', grade: '8' }, { class_id: '8C', grade: '8' },
   { class_id: '9A', grade: '9' }, { class_id: '9B', grade: '9' },
   { class_id: '10A', grade: '10' }, { class_id: '10B', grade: '10' },
   { class_id: '11A', grade: '11' }, { class_id: '11B', grade: '11' },
-  { class_id: '11C', grade: '11' },
 ]
 
 const SUBJECTS = [
@@ -66,6 +65,24 @@ export const TIMETABLES_FALLBACK = CLASSES.flatMap(({ class_id, grade }, classIn
   ),
 )
 
+export const ENGLISH_GROUPS_FALLBACK = [
+  { grade: 'G7', group_code: '7.1', teacher: 'Profe. Daniel', room: 'Aula 21' },
+  { grade: 'G7', group_code: '7.2', teacher: 'Profe. Nela', room: 'Aula 22' },
+  { grade: 'G7', group_code: '7.3', teacher: 'Profe. Ari', room: 'Aula 23' },
+  { grade: 'G8', group_code: '8.1', teacher: 'Profe. Nela', room: 'Aula 22' },
+  { grade: 'G8', group_code: '8.2', teacher: 'Profe. Ari', room: 'Aula 23' },
+  { grade: 'G8', group_code: '8.3', teacher: 'Profe. Daniel', room: 'Aula 21' },
+  { grade: 'G9', group_code: '9.1', teacher: 'Profe. Ari', room: 'Aula 23' },
+  { grade: 'G9', group_code: '9.2', teacher: 'Profe. Daniel', room: 'Aula 21' },
+  { grade: 'G9', group_code: '9.3', teacher: 'Profe. Nela', room: 'Aula 22' },
+  { grade: 'G10', group_code: '10.1', teacher: 'Profe. Ari', room: 'Aula 23' },
+  { grade: 'G10', group_code: '10.2', teacher: 'Profe. Daniel', room: 'Aula 21' },
+  { grade: 'G10', group_code: '10.3', teacher: 'Profe. Nela', room: 'Aula 22' },
+  { grade: 'G11', group_code: '11.1', teacher: 'Profe. Daniel', room: 'Aula 21' },
+  { grade: 'G11', group_code: '11.2', teacher: 'Profe. Nela', room: 'Aula 22' },
+  { grade: 'G11', group_code: '11.3', teacher: 'Profe. Ari', room: 'Aula 23' },
+]
+
 export const EVENTS_FALLBACK = [
   {
     date: costaRicaDateOffset(1), start_time: '09:00', end_time: '10:30',
@@ -115,10 +132,12 @@ export const BELL_SCHEDULE_CSV = 'https://docs.google.com/spreadsheets/d/e/2PACX
 export const TIMETABLES_CSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ31G5slftIEovjKNqIqRD3I-xhNzcjAKY49Wt9SZx0eZ19RAA77liAyDFt9Vdm10Ea6hxBrt_NNln9/pub?gid=1332483967&single=true&output=csv'
 export const EVENTS_CSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ31G5slftIEovjKNqIqRD3I-xhNzcjAKY49Wt9SZx0eZ19RAA77liAyDFt9Vdm10Ea6hxBrt_NNln9/pub?gid=1181117369&single=true&output=csv'
 export const BULLETINS_CSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ31G5slftIEovjKNqIqRD3I-xhNzcjAKY49Wt9SZx0eZ19RAA77liAyDFt9Vdm10Ea6hxBrt_NNln9/pub?gid=1919259801&single=true&output=csv'
+export const ENGLISH_GROUPS_CSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ31G5slftIEovjKNqIqRD3I-xhNzcjAKY49Wt9SZx0eZ19RAA77liAyDFt9Vdm10Ea6hxBrt_NNln9/pub?gid=912646843&single=true&output=csv'
 
 export const DATA_SOURCES = [
   { key: 'bellSchedule', url: BELL_SCHEDULE_CSV, fallback: BELL_SCHEDULE_FALLBACK },
   { key: 'timetables', url: TIMETABLES_CSV, fallback: TIMETABLES_FALLBACK },
   { key: 'events', url: EVENTS_CSV, fallback: EVENTS_FALLBACK },
   { key: 'bulletins', url: BULLETINS_CSV, fallback: BULLETINS_FALLBACK },
+  { key: 'englishGroups', url: ENGLISH_GROUPS_CSV, fallback: ENGLISH_GROUPS_FALLBACK },
 ]

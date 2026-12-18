@@ -105,6 +105,8 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .lesson-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 8px; color: #364159; font-size: 11px; line-height: 1.45; }
 .lesson-meta span + span::before { content: "·"; padding-right: 10px; color: #7d8799; }
 .lesson-time-range { color: #26334b; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.english-groups { display: grid; flex: 1 0 100%; gap: 2px; color: #364159; font-size: 11px; line-height: 1.4; }
+.english-groups span::before { content: none !important; }
 .current-tag { border-radius: 4px; padding: 3px 5px; color: #fff; background: var(--teal); font-size: 8px; font-weight: 800; letter-spacing: .5px; }
 .period-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .period-heading h3 { margin: 0; font-size: 11px; font-weight: 700; }
