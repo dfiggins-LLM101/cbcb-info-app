@@ -21,6 +21,21 @@
   --teal: #2E89B5;
   --green: #7CB342;
   --crimson: #C83E4D;
+  --grade-7: #1B2A80;
+  --grade-7-dark: #142064;
+  --grade-7-tint: #edf0ff;
+  --grade-8: #15803D;
+  --grade-8-dark: #166534;
+  --grade-8-tint: #e8f5e9;
+  --grade-9: #C2410C;
+  --grade-9-dark: #9A3412;
+  --grade-9-tint: #fff0e6;
+  --grade-10: #6A326E;
+  --grade-10-dark: #512554;
+  --grade-10-tint: #f3eaf4;
+  --grade-11: #117276;
+  --grade-11-dark: #0F5D61;
+  --grade-11-tint: #e8f5fb;
 }
 
 * { box-sizing: border-box; }
@@ -41,7 +56,12 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .brand-name { color: white; font-size: 16px; font-weight: 760; letter-spacing: -.5px; }
 .header-actions { display: flex; align-items: center; gap: 18px; }
 .view-switch { min-height: 42px; display: inline-flex; gap: 8px; align-items: center; border: 1px solid rgba(255,255,255,.32); border-radius: 11px; padding: 0 12px; color: white; background: rgba(255,255,255,.1); font-size: 13px; font-weight: 650; cursor: pointer; }
+.view-switch.class-view { border-color: #8bdcff; color: #102a50; background: #75d0f5; }
+.view-switch.teacher-view { border-color: #c696cb; color: white; background: #6A326E; }
+.view-switch.class-view:hover { background: #91ddfb; }
+.view-switch.teacher-view:hover { background: #512554; }
 .view-switch svg { color: rgba(255,255,255,.8); }
+.view-switch.class-view svg { color: #102a50; }
 .updated-wrap { display: flex; align-items: center; gap: 7px; }
 .updated-text { white-space: nowrap; color: rgba(255,255,255,.72); font-size: 11px; }
 .icon-button { width: 42px; height: 42px; flex: 0 0 auto; display: inline-grid; place-items: center; border: 0; border-radius: 12px; color: #69758b; background: transparent; cursor: pointer; }
@@ -72,6 +92,11 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .now-next span:last-child { color: rgba(255,255,255,.76); }
 .closed-card { background: linear-gradient(112deg, #465b93, #596c9e); }
 .closed-card .now-main { min-height: 95px; }
+.now-card.grade-7 { background: linear-gradient(112deg, var(--grade-7), var(--grade-7-dark)); box-shadow: 0 10px 24px rgba(27,42,128,.2); }
+.now-card.grade-8 { background: linear-gradient(112deg, var(--grade-8), var(--grade-8-dark)); box-shadow: 0 10px 24px rgba(21,128,61,.2); }
+.now-card.grade-9 { background: linear-gradient(112deg, var(--grade-9), var(--grade-9-dark)); box-shadow: 0 10px 24px rgba(234,88,12,.2); }
+.now-card.grade-10 { background: linear-gradient(112deg, var(--grade-10), var(--grade-10-dark)); box-shadow: 0 10px 24px rgba(106,50,110,.2); }
+.now-card.grade-11 { background: linear-gradient(112deg, var(--grade-11), var(--grade-11-dark)); box-shadow: 0 10px 24px rgba(46,137,181,.2); }
 
 .tab-content { margin: 31px auto 0; max-width: 800px; }
 .section-title-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
@@ -190,15 +215,24 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .modal-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .modal-heading .eyebrow { color: var(--blue); }
 .modal-heading h2 { margin: 0; font-size: 21px; letter-spacing: -.5px; }
-.mode-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin: 20px 0 18px; padding: 4px; border-radius: 12px; background: #f1f3f8; }
-.mode-toggle button { min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 7px; border: 0; border-radius: 9px; color: #788397; background: transparent; font-size: 11px; font-weight: 650; cursor: pointer; }
-.mode-toggle button.selected { color: #26334b; background: white; box-shadow: 0 1px 4px #17203312; }
+.mode-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin: 20px 0 18px; padding: 4px; border-radius: 12px; background: #e5f3dc; }
+.mode-toggle button { min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 7px; border: 0; border-radius: 9px; color: #355e2b; background: transparent; font-size: 11px; font-weight: 650; cursor: pointer; }
+.mode-toggle button.selected { color: white; background: #236b3c; box-shadow: 0 1px 4px #17203312; }
+.teacher-tab-label { color: #b42332; }
+.mode-toggle button.selected .teacher-tab-label { color: #ffc0c9; }
 .grade-list { display: grid; grid-template-columns: 1fr 1fr; gap: 15px 20px; }
-.grade-group h3 { margin: 0 0 8px; color: #7d8799; font-size: 10px; font-weight: 700; }
+.grade-group h3 { margin: 0 0 8px; color: var(--grade-color, #7d8799); font-size: 10px; font-weight: 700; }
 .cohort-grid { display: flex; flex-wrap: wrap; gap: 7px; }
 .cohort-option { min-width: 68px; min-height: 44px; display: inline-flex; justify-content: space-between; align-items: center; gap: 8px; border: 1px solid #e8ebf1; border-radius: 9px; padding: 0 10px; color: #364159; background: white; font-size: 12px; font-weight: 650; cursor: pointer; }
 .cohort-option:hover, .teacher-option:hover { border-color: #b9c7ff; color: var(--blue); background: #f7f9ff; }
 .cohort-option svg { color: #9ba4b3; }
+.grade-group .cohort-option { border-color: var(--grade-color); color: var(--grade-color); background: var(--grade-tint); }
+.grade-group .cohort-option:hover { border-color: var(--grade-dark); color: var(--grade-dark); background: white; }
+.grade-7 { --grade-color: var(--grade-7); --grade-dark: var(--grade-7-dark); --grade-tint: var(--grade-7-tint); }
+.grade-8 { --grade-color: var(--grade-8); --grade-dark: var(--grade-8-dark); --grade-tint: var(--grade-8-tint); }
+.grade-9 { --grade-color: var(--grade-9); --grade-dark: var(--grade-9-dark); --grade-tint: var(--grade-9-tint); }
+.grade-10 { --grade-color: var(--grade-10); --grade-dark: var(--grade-10-dark); --grade-tint: var(--grade-10-tint); }
+.grade-11 { --grade-color: var(--grade-11); --grade-dark: var(--grade-11-dark); --grade-tint: var(--grade-11-tint); }
 .teacher-options { max-height: 340px; overflow: auto; }
 .teacher-option { width: 100%; min-height: 51px; display: flex; align-items: center; gap: 10px; border: 1px solid transparent; border-bottom-color: #edf0f4; border-radius: 8px; padding: 5px 9px; background: white; text-align: left; font-size: 12px; font-weight: 600; cursor: pointer; }
 .teacher-option > svg { margin-left: auto; color: #9ba4b3; }

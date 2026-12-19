@@ -277,7 +277,7 @@ function PageHeader({ view, updatedAt, onChoose, onRefresh, refreshing }) {
         <span className="brand-name">CBCB Info</span>
       </a>
       <div className="header-actions">
-        <button className="view-switch" onClick={onChoose} aria-label="Change class or teacher">
+        <button className={`view-switch ${view.type === 'teacher' ? 'teacher-view' : 'class-view'}`} onClick={onChoose} aria-label="Change class or teacher">
           <span>{view.value ? (view.type === 'class' ? `Class ${view.value}` : view.value) : 'Choose a view'}</span>
           <ChevronDown size={15} />
         </button>
@@ -315,13 +315,13 @@ function ViewPicker({ open, onClose, onSelect, teachers }) {
             <GraduationCap size={17} /> Student / Class
           </button>
           <button role="tab" aria-selected={mode === 'teacher'} className={mode === 'teacher' ? 'selected' : ''} onClick={() => setMode('teacher')}>
-            <Users size={17} /> Staff / Teacher
+            <Users size={17} /> <span className="teacher-tab-label">Profe/Teacher</span>
           </button>
         </div>
         {mode === 'class' ? (
           <div className="grade-list">
             {grades.map((grade) => (
-              <div className="grade-group" key={grade}>
+              <div className={`grade-group grade-${normalizedGrade(grade)}`} key={grade}>
                 <h3>Grade {grade}</h3>
                 <div className="cohort-grid">
                   {CLASSES_LIST.filter((item) => item.grade === grade).map(({ class_id }) => (
@@ -350,6 +350,7 @@ function ViewPicker({ open, onClose, onSelect, teachers }) {
 }
 
 function NowCard({ view, slots, timetable, now }) {
+  const gradeClass = view.type === 'class' ? `grade-${classGrade(view.value)}` : ''
   const status = getScheduleStatus(now, slots)
   const currentDayCode = dayCode(now)
   const currentDay = DAYS_LIST.includes(currentDayCode) ? currentDayCode : 'Mon'
@@ -372,7 +373,7 @@ function NowCard({ view, slots, timetable, now }) {
 
   if (status.state === 'closed') {
     return (
-      <section className="now-card closed-card">
+      <section className={`now-card closed-card ${gradeClass}`}>
         <div className="now-card-top"><span className="live-dot muted" /> <span>UP NEXT · {DAY_NAMES[nextDayIndex]}</span></div>
         <div className="now-main">
           <div><h2>School is not in session</h2><p>Have a restful break. Your next school day starts with {firstSlot?.label || 'Lesson 1'}.</p></div>
@@ -386,7 +387,7 @@ function NowCard({ view, slots, timetable, now }) {
   if (status.state === 'before' || status.state === 'between') {
     const slot = status.next
     return (
-      <section className="now-card">
+      <section className={`now-card ${gradeClass}`}>
         <div className="now-card-top"><span className="live-dot muted" /> <span>{status.state === 'before' ? 'GOOD MORNING' : 'PASSING TIME'}</span><span className="now-day">{DAY_NAMES[DAY_CODES.indexOf(currentDayCode)]}</span></div>
         <div className="now-main">
           <div><h2>{status.state === 'before' ? 'School starts soon' : 'A moment between lessons'}</h2><p>Up next at {formatScheduleTime(slot?.start_time)}: {slot?.label}</p></div>
@@ -404,7 +405,7 @@ function NowCard({ view, slots, timetable, now }) {
     ? `${lesson.class_id} · ${lesson.room}`
     : lesson?.room
   return (
-    <section className="now-card">
+    <section className={`now-card ${gradeClass}`}>
       <div className="now-card-top"><span className="live-dot" /> <span>HAPPENING NOW</span><span className="now-day">{DAY_NAMES[DAY_CODES.indexOf(currentDayCode)]}</span></div>
       <div className="now-main">
         <div>
